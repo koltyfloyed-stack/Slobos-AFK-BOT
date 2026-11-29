@@ -179,7 +179,7 @@ function createBot() {
   }
 
   console.log(`[Bot] Creating bot instance...`);
-  console.log(`[Bot] Connecting to ${config.server.ip}:${config.server.port}`);
+  console.log(`[Bot] Connecting to ${config.server.ip}:${config.server.port} via Proxy...`);
 
   try {
     bot = mineflayer.createBot({
@@ -189,7 +189,11 @@ function createBot() {
       host: config.server.ip,
       port: config.server.port,
       version: config.server.version,
-      fakeHost: config.server.ip,
+      fakeHost: `${config.server.ip}:${config.server.port}`,
+      
+      // ADDED HTTP PROXY HERE:
+      proxy: 'http://158.247.125.5:9443',
+      
       hideErrors: false,
       checkTimeoutInterval: 120000
     });
@@ -280,7 +284,6 @@ function scheduleReconnect() {
 function initializeModules(bot, mcData, defaultMove) {
   console.log('[Modules] Initializing all modules...');
 
-  // Chat messages
   if (config.utils['chat-messages'].enabled) {
     const messages = config.utils['chat-messages'].messages;
     if (config.utils['chat-messages'].repeat) {
@@ -388,13 +391,9 @@ function startSmartBrain(bot, mcData, defaultMove) {
     try { bot.pathfinder.setGoal(null); } catch (_) {}
   };
 
-  // --- NEW: Immediate Retaliation Logic ---
   bot.on('entityHurt', (entity) => {
-    // If it's us that got hurt
     if (entity === bot.entity) {
       console.log('[Brain] We were attacked! Retaliating...');
-      
-      // Find who hit us (closest player or mob)
       const attacker = bot.nearestEntity(e => 
         (e.type === 'player' || e.type === 'mob') && dist(e, bot.entity) < 10
       );
