@@ -28,21 +28,21 @@
     "chat-messages": {
       "enabled": true,
       "repeat": true,
-      "repeat-delay": 500,
+      "repeat-delay": 60000,
       "messages": [
-        "I'm a regular player",
-        "hows ur day",
-        "I am gay!"
+        "yo",
+        "anyone online?",
+        "brb mining"
       ]
     },
     "chat-log": true,
     "auto-reconnect": true,
-    "auto-reconnect-delay": 2000,
-    "max-reconnect-delay": 20000,
+    "auto-reconnect-delay": 5000,
+    "max-reconnect-delay": 60000,
     "periodic-rejoin": {
       "enabled": true,
-      "min-interval": 20,
-      "max-interval": 60
+      "min-interval": 900,
+      "max-interval": 1800
     }
   },
   "movement": {
@@ -78,11 +78,11 @@
   },
   "discord": {
     "enabled": true,
-    "webhookUrl": "https://discord.com/api/webhooks/1472567640521183243/7DzSIaCSM_9-5DjzrlAuP9Tdj7Y3yAP6BHg3scKzhaRFdVk8ctWBlhOc7I8l5xC6Nqm3",
+    "webhookUrl": "https://discord.com/api/webhooks/1576398879300259884/wghSwJkc-Bsu5TDyyM2UvtKyYxqeN6yRyLsGHPXXeJ9uCyDumSieCZtNzO_r9_kr5xC8",
     "events": {
       "connect": true,
       "disconnect": true,
-      "chat": false
+      "chat": true
     }
   },
   "chat": {
