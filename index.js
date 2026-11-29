@@ -189,7 +189,6 @@ function createBot() {
       host: config.server.ip,
       port: config.server.port,
       version: config.server.version,
-      fakeHost: `${config.server.ip}:${config.server.port}`,
       hideErrors: false,
       checkTimeoutInterval: 120000
     });
