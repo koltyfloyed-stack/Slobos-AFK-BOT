@@ -179,7 +179,7 @@ function createBot() {
   }
 
   console.log(`[Bot] Creating bot instance...`);
-  console.log(`[Bot] Connecting to ${config.server.ip}:${config.server.port} via Proxy...`);
+  console.log(`[Bot] Connecting directly to ${config.server.ip}:${config.server.port}`);
 
   try {
     bot = mineflayer.createBot({
@@ -190,10 +190,6 @@ function createBot() {
       port: config.server.port,
       version: config.server.version,
       fakeHost: `${config.server.ip}:${config.server.port}`,
-      
-      // ADDED HTTP PROXY HERE:
-      proxy: 'http://158.247.125.5:9443',
-      
       hideErrors: false,
       checkTimeoutInterval: 120000
     });
