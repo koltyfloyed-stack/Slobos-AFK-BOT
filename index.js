@@ -55,7 +55,7 @@ app.get('/', (req, res) => {
           <div class="stat-card"><div class="label">Status</div><div class="value" id="status-text">Connecting...</div></div>
           <div class="stat-card"><div class="label">Uptime</div><div class="value" id="uptime-text">0h 0m 0s</div></div>
           <div class="stat-card"><div class="label">Coordinates</div><div class="value" id="coords-text">Waiting...</div></div>
-          <div class="stat-card"><div class="label">Server</div><div class="value">${config.server.ip}</div></div>
+          <div class="stat-card"><div class="label">Server</div><div class="value">${config.server.ip} (${config.server.version})</div></div>
           <a href="/tutorial" class="btn-guide">View Setup Guide</a>
           <div class="connection-bar"><div class="connection-fill" id="activity-bar"></div></div>
           <p style="color: #64748b; font-size: 12px; margin-top: 15px;">Live connection to Bot Process</p>
@@ -178,7 +178,7 @@ function createBot() {
     bot = null;
   }
 
-  console.log(`[Bot] Creating bot instance...`);
+  console.log(`[Bot] Creating bot instance for version ${config.server.version}...`);
   console.log(`[Bot] Connecting directly to ${config.server.ip}:${config.server.port}`);
 
   try {
