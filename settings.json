@@ -6,24 +6,24 @@
     "type": "offline"
   },
   "server": {
-    "ip": "aaaaaaaalifestealsev.aternos.me",
+    "ip": "taimen.aternos.host",
     "port": 15851,
     "version": "1.21.1"
   },
   "position": {
-    "enabled": true,
+    "enabled": false,
     "x": -30,
     "y": 133,
     "z": 52
   },
   "utils": {
     "auto-auth": {
-      "enabled": true,
+      "enabled": false,
       "password": "Slobos"
     },
     "anti-afk": {
       "enabled": true,
-      "sneak": true
+      "sneak": false
     },
     "chat-messages": {
       "enabled": true,
@@ -40,7 +40,7 @@
     "auto-reconnect-delay": 5000,
     "max-reconnect-delay": 60000,
     "periodic-rejoin": {
-      "enabled": true,
+      "enabled": false,
       "min-interval": 900,
       "max-interval": 1800
     }
