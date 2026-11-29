@@ -8,7 +8,7 @@
   "server": {
     "ip": "taimen.aternos.host",
     "port": 15851,
-    "version": "1.21.1"
+    "version": "26.1"
   },
   "position": {
     "enabled": false,
@@ -37,8 +37,8 @@
     },
     "chat-log": true,
     "auto-reconnect": true,
-    "auto-reconnect-delay": 5000,
-    "max-reconnect-delay": 60000,
+    "auto-reconnect-delay": 15000,
+    "max-reconnect-delay": 30000,
     "periodic-rejoin": {
       "enabled": false,
       "min-interval": 900,
