@@ -14,7 +14,7 @@ const https = require('https');
 // EXPRESS SERVER - Fly.io Keep Alive & Dashboard
 // ============================================================
 const app = express();
-const PORT = process.env.PORT || 8080; // Changed to 8080 for Fly.io
+const PORT = process.env.PORT || 8080;
 
 let botState = {
   connected: false,
@@ -189,6 +189,7 @@ function createBot() {
       host: config.server.ip,
       port: config.server.port,
       version: config.server.version,
+      fakeHost: config.server.ip, // <-- ADDED THIS LINE TO FIX ATERNOS DECODER EXCEPTION
       hideErrors: false,
       checkTimeoutInterval: 120000
     });
