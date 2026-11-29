@@ -10,7 +10,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.18.1",
     "minecraft-data": "^3.103.0",
-    "mineflayer": "^4.31.0",
+    "mineflayer": "^4.35.0"
     "mineflayer-armor-manager": "^2.0.1",
     "mineflayer-collectblock": "^1.5.0",
     "mineflayer-pathfinder": "^2.4.5",
