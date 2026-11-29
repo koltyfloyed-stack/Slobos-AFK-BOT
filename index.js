@@ -11,10 +11,10 @@ const http = require('http');
 const https = require('https');
 
 // ============================================================
-// EXPRESS SERVER - Keep Render/Aternos alive
+// EXPRESS SERVER - Fly.io Keep Alive & Dashboard
 // ============================================================
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8080; // Changed to 8080 for Fly.io
 
 let botState = {
   connected: false,
@@ -90,24 +90,7 @@ app.get('/', (req, res) => {
 });
 
 app.get('/tutorial', (req, res) => {
-  res.send(`
-    <html><head><title>${config.name} - Setup Guide</title>
-    <style>
-      body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #cbd5e1; padding: 40px; max-width: 800px; margin: 0 auto; line-height: 1.6; }
-      h1, h2 { color: #2dd4bf; } h1 { border-bottom: 2px solid #334155; padding-bottom: 10px; }
-      .card { background: #1e293b; padding: 25px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
-      a { color: #38bdf8; text-decoration: none; }
-      code { background: #334155; padding: 2px 6px; border-radius: 4px; color: #e2e8f0; font-family: monospace; }
-      .btn-home { display: inline-block; margin-bottom: 20px; padding: 8px 16px; background: #334155; color: white; border-radius: 6px; text-decoration: none; }
-    </style></head><body>
-    <a href="/" class="btn-home">Back to Dashboard</a>
-    <h1>Setup Guide</h1>
-    <div class="card"><h2>Step 1: Aternos</h2><ol><li>Install <strong>Paper/Bukkit</strong>.</li><li>Enable <strong>Cracked</strong> mode.</li><li>Install <code>ViaVersion</code>, <code>ViaBackwards</code>, <code>ViaRewind</code>.</li></ol></div>
-    <div class="card"><h2>Step 2: GitHub</h2><ol><li>Edit <code>settings.json</code>.</li><li>Upload to GitHub.</li></ol></div>
-    <div class="card"><h2>Step 3: Render</h2><ol><li>Web Service from GitHub.</li><li>Build: <code>npm install</code></li><li>Start: <code>npm start</code></li><li>Set <code>NODE_VERSION=22</code> in environment.</li></ol></div>
-    <p style="text-align:center;margin-top:40px;color:#64748b;">AFK Bot</p>
-    </body></html>
-  `);
+  res.send(`<html><head><title>${config.name} - Setup Guide</title><style>body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #cbd5e1; padding: 40px; max-width: 800px; margin: 0 auto; line-height: 1.6; } h1, h2 { color: #2dd4bf; } h1 { border-bottom: 2px solid #334155; padding-bottom: 10px; } .card { background: #1e293b; padding: 25px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; } a { color: #38bdf8; text-decoration: none; } code { background: #334155; padding: 2px 6px; border-radius: 4px; color: #e2e8f0; font-family: monospace; } .btn-home { display: inline-block; margin-bottom: 20px; padding: 8px 16px; background: #334155; color: white; border-radius: 6px; text-decoration: none; }</style></head><body><a href="/" class="btn-home">Back to Dashboard</a><h1>Setup Guide</h1><div class="card"><h2>Step 1: Aternos</h2><ol><li>Install <strong>Paper/Bukkit</strong>.</li><li>Enable <strong>Cracked</strong> mode.</li><li>Install <code>ViaVersion</code>, <code>ViaBackwards</code>, <code>ViaRewind</code>.</li></ol></div><div class="card"><h2>Step 2: GitHub</h2><ol><li>Edit <code>settings.json</code>.</li><li>Upload to GitHub.</li></ol></div><div class="card"><h2>Step 3: Render</h2><ol><li>Web Service from GitHub.</li><li>Build: <code>npm install</code></li><li>Start: <code>npm start</code></li><li>Set <code>NODE_VERSION=22</code> in environment.</li></ol></div><p style="text-align:center;margin-top:40px;color:#64748b;">AFK Bot</p></body></html>`);
 });
 
 app.get('/health', (req, res) => {
@@ -135,13 +118,12 @@ function formatUptime(seconds) {
 }
 
 // ============================================================
-// SELF-PING - Prevent Render from sleeping
+// SELF-PING - Prevent Host from sleeping
 // ============================================================
 const SELF_PING_INTERVAL = 10 * 60 * 1000;
-
 function startSelfPing() {
   setInterval(() => {
-    const url = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
+    const url = process.env.RENDER_EXTERNAL_URL || process.env.FLY_APP_NAME ? `http://localhost:${PORT}` : `http://localhost:${PORT}`;
     const protocol = url.startsWith('https') ? https : http;
     protocol.get(`${url}/ping`, (res) => {}).on('error', (err) => {
       console.log(`[KeepAlive] Self-ping failed: ${err.message}`);
@@ -187,10 +169,7 @@ function getReconnectDelay() {
 }
 
 function createBot() {
-  if (isReconnecting) {
-    console.log('[Bot] Already reconnecting, skipping...');
-    return;
-  }
+  if (isReconnecting) return;
 
   if (bot) {
     clearAllIntervals();
@@ -214,7 +193,6 @@ function createBot() {
       checkTimeoutInterval: 120000
     });
 
-    // --- load all plugins ---
     bot.loadPlugin(pathfinder);
     bot.loadPlugin(pvp);
     bot.loadPlugin(collectBlock);
@@ -243,17 +221,14 @@ function createBot() {
       const mcData = require('minecraft-data')(config.server.version);
       const defaultMove = new Movements(bot, mcData);
       defaultMove.allowFreeMotion = false;
-      defaultMove.canDig = true;          // allow mining paths
+      defaultMove.canDig = true;
       defaultMove.liquidCost = 1000;
       defaultMove.fallDamageCost = 1000;
 
       initializeModules(bot, mcData, defaultMove);
-      setupLeaveRejoin(bot, createBot);
 
       setTimeout(() => {
-        if (bot && botState.connected) {
-          bot.chat('/gamerule sendCommandFeedback false');
-        }
+        if (bot && botState.connected) bot.chat('/gamerule sendCommandFeedback false');
       }, 3000);
 
       setTimeout(() => {
@@ -264,8 +239,7 @@ function createBot() {
       }, 3000);
 
       bot.on('messagestr', (message) => {
-        if (message.includes('commands.gamemode.success.self') ||
-            message.includes('Set own game mode to Creative Mode')) {
+        if (message.includes('commands.gamemode.success.self') || message.includes('Set own game mode to Creative Mode')) {
           console.log('[INFO] Bot is now in Creative Mode.');
           bot.chat('/gamerule sendCommandFeedback false');
         }
@@ -323,7 +297,6 @@ function scheduleReconnect() {
 function initializeModules(bot, mcData, defaultMove) {
   console.log('[Modules] Initializing all modules...');
 
-  // ---------- AUTO AUTH ----------
   if (config.utils['auto-auth'].enabled) {
     const password = config.utils['auto-auth'].password;
     setTimeout(() => {
@@ -333,7 +306,6 @@ function initializeModules(bot, mcData, defaultMove) {
     }, 1000);
   }
 
-  // ---------- CHAT MESSAGES ----------
   if (config.utils['chat-messages'].enabled) {
     const messages = config.utils['chat-messages'].messages;
     if (config.utils['chat-messages'].repeat) {
@@ -350,13 +322,11 @@ function initializeModules(bot, mcData, defaultMove) {
     }
   }
 
-  // ---------- MOVE TO POSITION ----------
   if (config.position.enabled) {
     bot.pathfinder.setMovements(defaultMove);
     bot.pathfinder.setGoal(new GoalBlock(config.position.x, config.position.y, config.position.z));
   }
 
-  // ---------- ANTI-AFK ----------
   if (config.utils['anti-afk'].enabled) {
     addInterval(() => {
       if (bot && botState.connected) {
@@ -368,27 +338,10 @@ function initializeModules(bot, mcData, defaultMove) {
     if (config.utils['anti-afk'].sneak) bot.setControlState('sneak', true);
   }
 
-  // ---------- SMART BRAIN ----------
   startSmartBrain(bot, mcData, defaultMove);
 
-  // ---------- BEDS ----------
   if (config.modules.beds) bedModule(bot, mcData);
-
-  // ---------- CHAT RESPOND ----------
   if (config.modules.chat) chatModule(bot);
-
-  // ---------- PERIODIC REJOIN ----------
-  if (config.utils['periodic-rejoin'] && config.utils['periodic-rejoin'].enabled) {
-    periodicRejoin(bot);
-  }
-
-  console.log('[Modules] All modules initialized!');
-}
-
-const setupLeaveRejoin = require('./leaveRejoin');
-
-function periodicRejoin(bot) {
-  console.log('[Rejoin] Using new leaveRejoin system.');
 }
 
 // ============================================================
