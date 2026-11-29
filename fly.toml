@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for slobos-afk-bot-wxdw9g on 2026-11-28T23:48:53Z
+# fly.toml app configuration file generated for slobos-afk-bot-nugaaw on 2026-11-29T01:39:18Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'slobos-afk-bot-wxdw9g'
+app = 'slobos-afk-bot-nugaaw'
 primary_region = 'iad'
 
 [build]
