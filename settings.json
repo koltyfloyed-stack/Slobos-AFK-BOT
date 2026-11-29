@@ -12,9 +12,9 @@
   },
   "position": {
     "enabled": true,
-    "x": 0,
-    "y": 100,
-    "z": 0
+    "x": -30,
+    "y": 133,
+    "z": 52
   },
   "utils": {
     "auto-auth": {
@@ -47,19 +47,9 @@
   },
   "movement": {
     "enabled": false,
-    "circle-walk": {
-      "enabled": false,
-      "radius": 4,
-      "speed": 3000
-    },
-    "look-around": {
-      "enabled": false,
-      "interval": 5000
-    },
-    "random-jump": {
-      "enabled": false,
-      "interval": 10000
-    }
+    "circle-walk": { "enabled": false },
+    "look-around": { "enabled": false },
+    "random-jump": { "enabled": false }
   },
   "modules": {
     "avoidMobs": false,
@@ -82,7 +72,7 @@
   },
   "discord": {
     "enabled": true,
-    "webhookUrl": "https://discord.com/api/webhooks/1576398879300259884/wghSwJkc-Bsu5TDyyM2UvtKyYxqeN6yRyLsGHPXXeJ9uCyDumSieCZtNzO_r9_kr5xC8",
+    "webhookUrl": "https://discord.com/api/webhooks/1576404386886713384/dJZG9plkQMM3aAZ2Cu2uCd8L05ODzIrGu5MC2-wGu3r5b5KToG2DLCqOdiqcD5sXXadw",
     "events": {
       "connect": true,
       "disconnect": true,
