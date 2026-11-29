@@ -189,7 +189,7 @@ function createBot() {
       host: config.server.ip,
       port: config.server.port,
       version: config.server.version,
-      fakeHost: config.server.ip, // <-- ADDED THIS LINE TO FIX ATERNOS DECODER EXCEPTION
+      fakeHost: config.server.ip,
       hideErrors: false,
       checkTimeoutInterval: 120000
     });
@@ -227,24 +227,6 @@ function createBot() {
       defaultMove.fallDamageCost = 1000;
 
       initializeModules(bot, mcData, defaultMove);
-
-      setTimeout(() => {
-        if (bot && botState.connected) bot.chat('/gamerule sendCommandFeedback false');
-      }, 3000);
-
-      setTimeout(() => {
-        if (bot && botState.connected) {
-          bot.chat('/gamemode creative');
-          console.log('[INFO] Attempted to set creative mode (requires OP)');
-        }
-      }, 3000);
-
-      bot.on('messagestr', (message) => {
-        if (message.includes('commands.gamemode.success.self') || message.includes('Set own game mode to Creative Mode')) {
-          console.log('[INFO] Bot is now in Creative Mode.');
-          bot.chat('/gamerule sendCommandFeedback false');
-        }
-      });
     });
 
     bot.on('end', (reason) => {
@@ -298,15 +280,7 @@ function scheduleReconnect() {
 function initializeModules(bot, mcData, defaultMove) {
   console.log('[Modules] Initializing all modules...');
 
-  if (config.utils['auto-auth'].enabled) {
-    const password = config.utils['auto-auth'].password;
-    setTimeout(() => {
-      bot.chat(`/register ${password} ${password}`);
-      bot.chat(`/login ${password}`);
-      console.log('[Auth] Sent login commands');
-    }, 1000);
-  }
-
+  // Chat messages
   if (config.utils['chat-messages'].enabled) {
     const messages = config.utils['chat-messages'].messages;
     if (config.utils['chat-messages'].repeat) {
@@ -346,7 +320,7 @@ function initializeModules(bot, mcData, defaultMove) {
 }
 
 // ============================================================
-// SMART BRAIN — mine, gear up, trade, hunt players
+// SMART BRAIN — mine, gear up, trade, hunt, and defend
 // ============================================================
 let brainState = 'IDLE';
 let brainTarget = null;
@@ -413,6 +387,24 @@ function startSmartBrain(bot, mcData, defaultMove) {
     try { bot.pvp.stop(); } catch (_) {}
     try { bot.pathfinder.setGoal(null); } catch (_) {}
   };
+
+  // --- NEW: Immediate Retaliation Logic ---
+  bot.on('entityHurt', (entity) => {
+    // If it's us that got hurt
+    if (entity === bot.entity) {
+      console.log('[Brain] We were attacked! Retaliating...');
+      
+      // Find who hit us (closest player or mob)
+      const attacker = bot.nearestEntity(e => 
+        (e.type === 'player' || e.type === 'mob') && dist(e, bot.entity) < 10
+      );
+
+      if (attacker && attacker.username !== bot.username) {
+        brainTarget = attacker;
+        brainState = 'COMBAT';
+      }
+    }
+  });
 
   const decide = async () => {
     if (!bot || !botState.connected) return;
@@ -582,10 +574,6 @@ function chatModule(bot) {
         const lowerMsg = message.toLowerCase();
         if (lowerMsg.includes('hello') || lowerMsg.includes('hi')) {
           bot.chat(`Hello, ${username}!`);
-        }
-        if (message.startsWith('!tp ')) {
-          const target = message.split(' ')[1];
-          if (target) bot.chat(`/tp ${target}`);
         }
       }
     } catch (e) {
